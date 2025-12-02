@@ -1,0 +1,293 @@
+================================================================================
+                    RECIPE SOAP API - TEST REQUESTS
+================================================================================
+
+Base URL: http://localhost:8000/
+Content-Type: text/xml; charset=utf-8
+
+================================================================================
+TEST 1: GET ALL RECIPES
+================================================================================
+
+SOAPAction: get_all_recipes
+
+REQUEST:
+--------
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://taher.com/recipeapi">
+    <soap:Body>
+        <tns:get_all_recipes/>
+    </soap:Body>
+</soap:Envelope>
+
+
+================================================================================
+TEST 2: GET RECIPE BY ID
+================================================================================
+
+SOAPAction: get_recipe_by_id
+
+REQUEST (Get Chicken Curry - ID: 1):
+--------
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://taher.com/recipeapi">
+    <soap:Body>
+        <tns:get_recipe_by_id>
+            <tns:recipe_id>1</tns:recipe_id>
+        </tns:get_recipe_by_id>
+    </soap:Body>
+</soap:Envelope>
+
+
+REQUEST (Get Caesar Salad - ID: 2):
+--------
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://taher.com/recipeapi">
+    <soap:Body>
+        <tns:get_recipe_by_id>
+            <tns:recipe_id>2</tns:recipe_id>
+        </tns:get_recipe_by_id>
+    </soap:Body>
+</soap:Envelope>
+
+
+================================================================================
+TEST 3: SEARCH RECIPES BY INGREDIENTS
+================================================================================
+
+SOAPAction: search_recipes_by_ingredients
+
+REQUEST (Search for "chicken"):
+--------
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://taher.com/recipeapi">
+    <soap:Body>
+        <tns:search_recipes_by_ingredients>
+            <tns:ingredients>
+                <tns:string>chicken</tns:string>
+            </tns:ingredients>
+        </tns:search_recipes_by_ingredients>
+    </soap:Body>
+</soap:Envelope>
+
+
+REQUEST (Search for multiple ingredients: "chicken" OR "garlic"):
+--------
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://taher.com/recipeapi">
+    <soap:Body>
+        <tns:search_recipes_by_ingredients>
+            <tns:ingredients>
+                <tns:string>chicken</tns:string>
+                <tns:string>garlic</tns:string>
+            </tns:ingredients>
+        </tns:search_recipes_by_ingredients>
+    </soap:Body>
+</soap:Envelope>
+
+
+================================================================================
+TEST 4: ADD NEW RECIPE
+================================================================================
+
+SOAPAction: add_recipe
+
+REQUEST (Add Pasta Carbonara):
+--------
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://taher.com/recipeapi">
+    <soap:Body>
+        <tns:add_recipe>
+            <tns:recipe_data_json><![CDATA[{
+                "name": "Pasta Carbonara",
+                "description": "Classic Italian pasta with creamy egg sauce",
+                "cooking_time": 25,
+                "difficulty": "Medium",
+                "ingredients": [
+                    {"name": "spaghetti", "quantity": 400, "unit": "g", "required": true},
+                    {"name": "eggs", "quantity": 4, "unit": "pieces", "required": true},
+                    {"name": "bacon", "quantity": 200, "unit": "g", "required": true},
+                    {"name": "parmesan cheese", "quantity": 100, "unit": "g", "required": true},
+                    {"name": "black pepper", "quantity": 1, "unit": "tsp", "required": false}
+                ],
+                "steps": [
+                    "Boil pasta according to package instructions",
+                    "Fry bacon until crispy",
+                    "Beat eggs with grated parmesan",
+                    "Drain pasta and mix with bacon",
+                    "Remove from heat and stir in egg mixture",
+                    "Season with black pepper and serve immediately"
+                ]
+            }]]></tns:recipe_data_json>
+        </tns:add_recipe>
+    </soap:Body>
+</soap:Envelope>
+
+
+REQUEST (Add Simple Recipe - Pizza):
+--------
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://taher.com/recipeapi">
+    <soap:Body>
+        <tns:add_recipe>
+            <tns:recipe_data_json><![CDATA[{
+                "name": "Margherita Pizza",
+                "description": "Classic Italian pizza with tomato and mozzarella",
+                "cooking_time": 20,
+                "difficulty": "Easy",
+                "ingredients": [
+                    {"name": "pizza dough", "quantity": 1, "unit": "piece", "required": true},
+                    {"name": "tomato sauce", "quantity": 200, "unit": "ml", "required": true},
+                    {"name": "mozzarella cheese", "quantity": 200, "unit": "g", "required": true},
+                    {"name": "basil leaves", "quantity": 10, "unit": "pieces", "required": false}
+                ],
+                "steps": [
+                    "Preheat oven to 250°C",
+                    "Roll out pizza dough",
+                    "Spread tomato sauce on dough",
+                    "Add mozzarella cheese",
+                    "Bake for 10-12 minutes",
+                    "Garnish with fresh basil"
+                ]
+            }]]></tns:recipe_data_json>
+        </tns:add_recipe>
+    </soap:Body>
+</soap:Envelope>
+
+
+================================================================================
+TEST 5: UPDATE RECIPE
+================================================================================
+
+SOAPAction: update_recipe
+
+REQUEST (Update basic info only):
+--------
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://taher.com/recipeapi">
+    <soap:Body>
+        <tns:update_recipe>
+            <tns:recipe_id>1</tns:recipe_id>
+            <tns:recipe_data_json><![CDATA[{
+                "name": "Spicy Chicken Curry",
+                "description": "Extra spicy and flavorful chicken curry with aromatic spices",
+                "cooking_time": 35
+            }]]></tns:recipe_data_json>
+        </tns:update_recipe>
+    </soap:Body>
+</soap:Envelope>
+
+
+REQUEST (Update with new ingredients):
+--------
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://taher.com/recipeapi">
+    <soap:Body>
+        <tns:update_recipe>
+            <tns:recipe_id>1</tns:recipe_id>
+            <tns:recipe_data_json><![CDATA[{
+                "ingredients": [
+                    {"name": "chicken", "quantity": 600, "unit": "g", "required": true},
+                    {"name": "onion", "quantity": 3, "unit": "pieces", "required": true},
+                    {"name": "garlic", "quantity": 5, "unit": "cloves", "required": true},
+                    {"name": "curry powder", "quantity": 3, "unit": "tbsp", "required": true},
+                    {"name": "coconut milk", "quantity": 400, "unit": "ml", "required": true}
+                ]
+            }]]></tns:recipe_data_json>
+        </tns:update_recipe>
+    </soap:Body>
+</soap:Envelope>
+
+
+================================================================================
+TEST 6: ADD INGREDIENT TO RECIPE
+================================================================================
+
+SOAPAction: add_ingredient_to_recipe
+
+REQUEST (Add turmeric to Chicken Curry):
+--------
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://taher.com/recipeapi">
+    <soap:Body>
+        <tns:add_ingredient_to_recipe>
+            <tns:recipe_id>1</tns:recipe_id>
+            <tns:ingredient_data_json><![CDATA[{
+                "name": "turmeric",
+                "quantity": 1,
+                "unit": "tsp",
+                "required": false
+            }]]></tns:ingredient_data_json>
+        </tns:add_ingredient_to_recipe>
+    </soap:Body>
+</soap:Envelope>
+
+
+REQUEST (Add cilantro to Chicken Curry):
+--------
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://taher.com/recipeapi">
+    <soap:Body>
+        <tns:add_ingredient_to_recipe>
+            <tns:recipe_id>1</tns:recipe_id>
+            <tns:ingredient_data_json><![CDATA[{
+                "name": "cilantro",
+                "quantity": 0.5,
+                "unit": "cup",
+                "required": false
+            }]]></tns:ingredient_data_json>
+        </tns:add_ingredient_to_recipe>
+    </soap:Body>
+</soap:Envelope>
+
+
+================================================================================
+TEST 7: GET MISSING INGREDIENTS
+================================================================================
+
+SOAPAction: get_missing_ingredients
+
+REQUEST (User has: chicken, onion, garlic):
+--------
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://taher.com/recipeapi">
+    <soap:Body>
+        <tns:get_missing_ingredients>
+            <tns:recipe_id>1</tns:recipe_id>
+            <tns:user_ingredients>
+                <tns:string>chicken</tns:string>
+                <tns:string>onion</tns:string>
+                <tns:string>garlic</tns:string>
+            </tns:user_ingredients>
+        </tns:get_missing_ingredients>
+    </soap:Body>
+</soap:Envelope>
+
+
+REQUEST (User has all ingredients):
+--------
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:tns="http://taher.com/recipeapi">
+    <soap:Body>
+        <tns:get_missing_ingredients>
+            <tns:recipe_id>1</tns:recipe_id>
+            <tns:user_ingredients>
+                <tns:string>chicken</tns:string>
+                <tns:string>onion</tns:string>
+                <tns:string>garlic</tns:string>
+                <tns:string>curry powder</tns:string>
+                <tns:string>coconut milk</tns:string>
+                <tns:string>vegetable oil</tns:string>
+                <tns:string>chili powder</tns:string>
+            </tns:user_ingredients>
+        </tns:get_missing_ingredients>
+    </soap:Body>
+</soap:Envelope>
+
+
+================================================================================
+TEST 8: GET WSDL
+================================================================================
+
+METHOD: GET
+URL: http://localhost:8000/?wsdl

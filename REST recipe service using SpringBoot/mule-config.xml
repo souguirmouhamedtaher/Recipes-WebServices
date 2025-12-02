@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:wsc="http://www.mulesoft.org/schema/mule/wsc"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http" 
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/wsc http://www.mulesoft.org/schema/mule/wsc/current/mule-wsc.xsd">
+	
+	<!-- HTTP Listener Configuration (Mule API Gateway on port 9000) -->
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="0790d830-3be2-4454-8ab8-7dfc04b13f53">
+		<http:listener-connection host="0.0.0.0" port="9000" />
+	</http:listener-config>
+	
+	<!-- HTTP Request Configuration for REST API (Spring Boot on port 8080) -->
+	<http:request-config name="REST_Request_config" doc:name="HTTP Request configuration" doc:id="8d5be17c-42e7-4ff3-949f-e15c783dda39">
+		<http:request-connection host="localhost" port="8080" />
+	</http:request-config>
+	
+	<!-- Web Service Consumer Configuration for SOAP -->
+	<wsc:config name="Web_Service_Consumer_Config" doc:name="Web Service Consumer Config" doc:id="a1b2c3d4-e5f6-7890-abcd-ef1234567890">
+		<wsc:connection wsdlLocation="http://localhost:8000/?wsdl" service="RecipeSoapService" port="RecipeSoapService" address="http://localhost:8000/" />
+	</wsc:config>
+	
+	<!-- Flow 1: Get All Recipes (REST) -->
+	<flow name="getAllRecipes">
+		<http:listener doc:name="Listener" config-ref="HTTP_Listener_config" path="/api/recipes" allowedMethods="GET"/>
+		<http:request method="GET" doc:name="Request REST API" config-ref="REST_Request_config" path="/api/recipes"/>
+	</flow>
+	
+	<!-- Flow 2: Get Recipe By ID (REST) -->
+	<flow name="getRecipeById">
+		<http:listener doc:name="Listener" config-ref="HTTP_Listener_config" path="/api/recipes/{id}" allowedMethods="GET"/>
+		<set-variable value="#[attributes.uriParams.id]" doc:name="Set recipeId variable" variableName="recipeId"/>
+		<http:request method="GET" doc:name="Request REST API" config-ref="REST_Request_config" path="#['/api/recipes/' ++ vars.recipeId]"/>
+	</flow>
+	
+	<!-- Flow 3: Search Recipes by Ingredients (SOAP) -->
+	<flow name="searchRecipesByIngredients">
+		<http:listener doc:name="Listener" config-ref="HTTP_Listener_config" path="/api/recipes/search/ingredients" allowedMethods="POST"/>
+		<ee:transform doc:name="Extract ingredients from JSON">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/xml
+ns ns0 http://taher.com/recipeapi
+---
+{
+	ns0#search_recipes_by_ingredients: {
+		ns0#ingredients: payload.ingredients
+	}
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<wsc:consume doc:name="Call SOAP search_recipes_by_ingredients" config-ref="Web_Service_Consumer_Config" operation="search_recipes_by_ingredients"/>
+		<ee:transform doc:name="Transform SOAP response to JSON">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+read(payload.body.search_recipes_by_ingredientsResponse.search_recipes_by_ingredientsResult, "application/json")]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	
+	<!-- Flow 4: Get Missing Ingredients (SOAP) -->
+	<flow name="getMissingIngredients">
+		<http:listener doc:name="Listener" config-ref="HTTP_Listener_config" path="/api/recipes/{id}/missing-ingredients" allowedMethods="POST"/>
+		<set-variable value="#[attributes.uriParams.id]" doc:name="Set recipeId variable" variableName="recipeId"/>
+		<ee:transform doc:name="Transform to SOAP request">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/xml
+ns ns0 http://taher.com/recipeapi
+---
+{
+	ns0#get_missing_ingredients: {
+		ns0#recipe_id: vars.recipeId as Number,
+		ns0#user_ingredients: payload.userIngredients
+	}
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<wsc:consume doc:name="Call SOAP get_missing_ingredients" config-ref="Web_Service_Consumer_Config" operation="get_missing_ingredients"/>
+		<ee:transform doc:name="Transform SOAP response to JSON">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+read(payload.body.get_missing_ingredientsResponse.get_missing_ingredientsResult, "application/json")]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	
+</mule>
